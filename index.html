@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArchiToday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#F7F5F0;
+  --ink:#181816;
+  --muted:#6B6B65;
+  --border:#E2DED6;
+  --card:#FFFFFF;
+  --accent-contemporary:#D85A30;
+  --accent-classic:#8B6914;
+  --accent-israel:#1D6B4E;
+  --accent-art:#5B3A8C;
+  --nav-h:64px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);
+  background:rgba(247,245,240,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;z-index:100;
+}
+.logo{font-family:'DM Serif Display',serif;font-size:1.5rem;letter-spacing:-0.02em;cursor:pointer;}
+.logo span{color:var(--accent-contemporary);}
+.nav-center{display:flex;gap:0.25rem;}
+.nav-btn{
+  background:none;border:none;cursor:pointer;
+  font-family:'Heebo',sans-serif;font-size:0.82rem;
+  color:var(--muted);padding:0.4rem 0.9rem;border-radius:2rem;
+  transition:all 0.2s;
+}
+.nav-btn:hover,.nav-btn.active{background:var(--ink);color:#fff;}
+.nav-lang{
+  display:flex;gap:0.5rem;align-items:center;
+}
+.lang-btn{
+  font-size:0.78rem;font-family:'Heebo',sans-serif;
+  background:none;border:1px solid var(--border);
+  padding:0.3rem 0.7rem;border-radius:2rem;cursor:pointer;
+  color:var(--muted);transition:all 0.2s;
+}
+.lang-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:var(--nav-h);}
+.page.active{display:block;}
+
+/* ── HOME ── */
+.home-hero{
+  padding:4rem 2.5rem 2.5rem;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:0.75rem;
+}
+.hero-date{
+  font-size:0.78rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-contemporary);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.home-hero h1{
+  font-family:'DM Serif Display',serif;font-size:3rem;letter-spacing:-0.03em;
+  line-height:1.1;max-width:600px;
+}
+.home-hero h1 em{color:var(--accent-contemporary);font-style:italic;}
+.hero-sub{font-size:0.95rem;color:var(--muted);max-width:480px;line-height:1.7;}
+
+/* Daily update notice */
+.update-bar{
+  margin:0 2.5rem 2rem;
+  background:var(--ink);color:#fff;
+  border-radius:12px;padding:0.9rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:0.85rem;
+}
+.update-bar span{opacity:0.6;}
+.next-update{font-size:0.78rem;opacity:0.5;}
+
+/* Categories grid */
+.categories-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1.5rem;padding:0 2.5rem 3rem;
+  max-width:1200px;margin:0 auto;
+}
+.cat-card{
+  border-radius:20px;overflow:hidden;cursor:pointer;
+  position:relative;aspect-ratio:4/3;
+  transition:transform 0.3s,box-shadow 0.3s;
+}
+.cat-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,0.15);}
+.cat-card-bg{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.cat-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 60%);
+}
+.cat-content{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:1.5rem 1.75rem;
+}
+.cat-label{
+  font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.65);margin-bottom:0.4rem;
+  font-weight:500;
+}
+.cat-title{
+  font-family:'DM Serif Display',serif;font-size:1.5rem;
+  color:#fff;line-height:1.2;margin-bottom:0.4rem;
+}
+.cat-sub{font-size:0.8rem;color:rgba(255,255,255,0.7);line-height:1.5;}
+.cat-arrow{
+  position:absolute;top:1.25rem;left:1.25rem;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.15);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:#fff;transition:background 0.2s;
+}
+.cat-card:hover .cat-arrow{background:rgba(255,255,255,0.3);}
+.cat-badge{
+  position:absolute;top:1.25rem;right:1.25rem;
+  background:rgba(255,255,255,0.15);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,0.2);
+  padding:0.25rem 0.7rem;border-radius:2rem;
+  font-size:0.7rem;color:#fff;font-weight:500;
+}
+
+/* Geometric SVG backgrounds */
+.bg-contemporary{background:#2C1810;}
+.bg-classic{background:#1A1408;}
+.bg-israel{background:#0D2018;}
+.bg-art{background:#1A0D2E;}
+
+/* ── CATEGORY PAGE ── */
+.cat-page-header{
+  padding:3rem 2.5rem 2rem;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  max-width:1200px;margin:0 auto;
+}
+.cat-page-back{
+  font-size:0.82rem;color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;gap:0.4rem;
+  background:none;border:none;font-family:'Heebo',sans-serif;
+  transition:color 0.2s;
+}
+.cat-page-back:hover{color:var(--ink);}
+.cat-page-title{font-family:'DM Serif Display',serif;font-size:2.2rem;letter-spacing:-0.02em;}
+.cat-page-count{font-size:0.82rem;color:var(--muted);}
+
+/* TODAY section */
+.today-section{
+  padding:2rem 2.5rem;max-width:1200px;margin:0 auto;
+}
+.section-label{
+  font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1.25rem;
+  display:flex;align-items:center;gap:0.6rem;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.today-feature{
+  display:grid;grid-template-columns:1fr 1fr;gap:2rem;
+  background:var(--card);border-radius:20px;overflow:hidden;
+  border:1px solid var(--border);
+  margin-bottom:3rem;
+}
+.feature-img{
+  aspect-ratio:4/3;overflow:hidden;position:relative;
+}
+.feature-img-inner{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+}
+.feature-body{
+  padding:2rem 2rem 2rem 0;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.feature-tag{
+  display:inline-block;font-size:0.7rem;font-weight:500;
+  letter-spacing:0.05em;text-transform:uppercase;
+  padding:0.3rem 0.8rem;border-radius:2rem;margin-bottom:1rem;
+}
+.feature-title{
+  font-family:'DM Serif Display',serif;font-size:1.8rem;
+  line-height:1.2;letter-spacing:-0.02em;margin-bottom:0.75rem;
+}
+.feature-desc{font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;}
+.feature-meta{
+  display:flex;gap:1.5rem;padding-top:1rem;
+  border-top:1px solid var(--border);
+}
+.meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+.meta-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.meta-val{font-size:0.85rem;font-weight:500;}
+.feature-source{
+  font-size:0.75rem;color:var(--muted);
+  display:flex;align-items:center;gap:0.4rem;
+  margin-top:0.5rem;
+}
+.source-dot{width:5px;height:5px;border-radius:50%;}
+
+/* Archive grid */
+.archive-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;
+}
+.arch-card{
+  background:var(--card);border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);cursor:pointer;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.arch-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,0.08);}
+.arch-card-img{
+  aspect-ratio:16/9;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.arch-card-body{padding:0.9rem 1rem;}
+.arch-date{font-size:0.7rem;color:var(--muted);margin-bottom:0.3rem;}
+.arch-title{font-family:'DM Serif Display',serif;font-size:1rem;line-height:1.3;margin-bottom:0.25rem;}
+.arch-loc{font-size:0.75rem;color:var(--muted);}
+
+/* ── MAP PAGE ── */
+.map-container{height:calc(100vh - var(--nav-h));display:flex;flex-direction:column;}
+.map-header{padding:1.25rem 2.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.map-header h2{font-family:'DM Serif Display',serif;font-size:1.4rem;}
+.map-legend{display:flex;gap:1rem;}
+.legend-item{display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--muted);}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
+#map-svg-wrap{flex:1;position:relative;overflow:hidden;background:#EDE8DF;}
+.map-svg{width:100%;height:100%;}
+.map-pin{cursor:pointer;transition:transform 0.2s;}
+.map-pin:hover{transform:scale(1.3);}
+.map-tooltip{
+  position:absolute;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;
+  padding:0.75rem 1rem;min-width:180px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  pointer-events:none;opacity:0;transition:opacity 0.2s;
+  z-index:10;
+}
+.map-tooltip.visible{opacity:1;}
+.tooltip-img{
+  width:100%;height:80px;border-radius:8px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:0.6rem;
+}
+.tooltip-name{font-family:'DM Serif Display',serif;font-size:0.95rem;line-height:1.3;margin-bottom:0.2rem;}
+.tooltip-cat{font-size:0.7rem;color:var(--muted);}
+
+/* ── AI LOADING ── */
+.ai-loading{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4rem 2rem;gap:1rem;
+}
+.ai-spinner{
+  width:40px;height:40px;border-radius:50%;
+  border:2px solid var(--border);
+  border-top-color:var(--accent-contemporary);
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-text{font-size:0.9rem;color:var(--muted);}
+
+/* ── MODAL (project detail) ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:200;display:none;align-items:center;justify-content:center;
+  padding:2rem;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--card);border-radius:20px;
+  max-width:700px;width:100%;max-height:85vh;overflow-y:auto;
+}
+.modal-img{
+  width:100%;aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:20px 20px 0 0;overflow:hidden;
+}
+.modal-body{padding:2rem;}
+.modal-close{
+  position:sticky;top:0;float:left;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:50%;width:32px;height:32px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1rem;margin-bottom:1rem;
+}
+.modal-tag{
+  display:inline-block;font-size:0.7rem;font-weight:500;
+  letter-spacing:0.05em;text-transform:uppercase;
+  padding:0.25rem 0.75rem;border-radius:2rem;margin-bottom:0.75rem;
+}
+.modal-title{font-family:'DM Serif Display',serif;font-size:2rem;letter-spacing:-0.02em;margin-bottom:0.5rem;}
+.modal-architect{font-size:0.9rem;color:var(--muted);margin-bottom:1rem;}
+.modal-desc{font-size:0.92rem;line-height:1.75;color:#333;margin-bottom:1.5rem;}
+.modal-details{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;padding:1.25rem;background:var(--bg);border-radius:12px;}
+.modal-source-link{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  font-size:0.82rem;color:var(--accent-contemporary);
+  margin-top:1rem;text-decoration:none;cursor:pointer;
+}
+
+/* ── COLORS ── */
+.tag-contemporary{background:#FAECE7;color:#993C1D;}
+.tag-classic{background:#FBF0D9;color:#7A5500;}
+.tag-israel{background:#E1F5EE;color:#0A5C3A;}
+.tag-art{background:#F0EAF8;color:#4A2880;}
+.dot-contemporary{background:var(--accent-contemporary);}
+.dot-classic{background:var(--accent-classic);}
+.dot-israel{background:var(--accent-israel);}
+.dot-art{background:var(--accent-art);}
+
+/* Responsive */
+@media(max-width:768px){
+  .categories-grid{grid-template-columns:1fr;}
+  .today-feature{grid-template-columns:1fr;}
+  .archive-grid{grid-template-columns:repeat(2,1fr);}
+  .feature-body{padding:1.25rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')">Archi<span>Today</span></div>
+  <div class="nav-center">
+    <button class="nav-btn active" onclick="showPage('home')" data-page="home" id="nav-home">בית</button>
+    <button class="nav-btn" onclick="showPage('contemporary')" data-page="contemporary" id="nav-contemporary">עכשווית</button>
+    <button class="nav-btn" onclick="showPage('classic')" data-page="classic" id="nav-classic">קלאסית</button>
+    <button class="nav-btn" onclick="showPage('israel')" data-page="israel" id="nav-israel">ישראלית</button>
+    <button class="nav-btn" onclick="showPage('art')" data-page="art" id="nav-art">אומנות</button>
+    <button class="nav-btn" onclick="showPage('map')" data-page="map" id="nav-map">מפה</button>
+  </div>
+  <div class="nav-lang">
+    <button class="lang-btn active" onclick="setLang('he')">עב</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="hero-date">
+      <div class="hero-dot"></div>
+      <span id="hero-date-text">מתעדכן כל יום ב-7:00 בבוקר</span>
+    </div>
+    <h1 id="hero-h1">השראה אדריכלית<br>לכל <em>יום</em></h1>
+    <p class="hero-sub" id="hero-sub">ארבע קטגוריות, ארבעה פרויקטים, עדכון יומי אוטומטי. מהאדריכלות העכשווית ועד האומנות שנותנת השראה.</p>
+  </div>
+
+  <div class="update-bar">
+    <div>
+      <div style="font-weight:500;" id="update-title">עדכון יומי — <span id="today-label"></span></div>
+      <div class="next-update" id="next-update-text">העדכון הבא: 07:00 מחר</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;opacity:0.6;" id="ai-powered-label">
+      ✦ מופעל על-ידי AI
+    </div>
+  </div>
+
+  <div class="categories-grid">
+    <!-- Contemporary -->
+    <div class="cat-card" onclick="showPage('contemporary')">
+      <div class="cat-card-bg bg-contemporary" id="home-img-contemporary" style="position:relative;overflow:hidden;">
+        <div class="cat-overlay" style="z-index:1;"></div>
+      </div>
+      <div class="cat-content">
+        <div class="cat-label" id="cat-label-contemporary">אדריכלות עכשווית</div>
+        <div class="cat-title" id="cat-title-contemporary">Bjarke Ingels — LEGO House</div>
+        <div class="cat-sub" id="cat-sub-contemporary">פרויקט שפורסם היום ב-ArchDaily</div>
+      </div>
+      <div class="cat-arrow">←</div>
+      <div class="cat-badge" id="cat-badge-contemporary">היום</div>
+    </div>
+
+    <!-- Classic -->
+    <div class="cat-card" onclick="showPage('classic')">
+      <div class="cat-card-bg bg-classic" id="home-img-classic" style="position:relative;overflow:hidden;">
+        <div class="cat-overlay" style="z-index:1;"></div>
+      </div>
+      <div class="cat-content">
+        <div class="cat-label" id="cat-label-classic">אדריכלות קלאסית / מפורסמת</div>
+        <div class="cat-title" id="cat-title-classic">Pantheon, Rome</div>
+        <div class="cat-sub" id="cat-sub-classic">רומא, 125 לספירה</div>
+      </div>
+      <div class="cat-arrow">←</div>
+      <div class="cat-badge" id="cat-badge-classic">היסטוריה</div>
+    </div>
+
+    <!-- Israel -->
+    <div class="cat-card" onclick="showPage('israel')">
+      <div class="cat-card-bg bg-israel" id="home-img-israel" style="position:relative;overflow:hidden;">
+        <div class="cat-overlay" style="z-index:1;"></div>
+      </div>
+      <div class="cat-content">
+        <div class="cat-label" id="cat-label-israel">אדריכלות ישראלית</div>
+        <div class="cat-title" id="cat-title-israel">מוזיאון תל-אביב לאמנות</div>
+        <div class="cat-sub" id="cat-sub-israel">Preston Scott Cohen — תל-אביב</div>
+      </div>
+      <div class="cat-arrow">←</div>
+      <div class="cat-badge" id="cat-badge-israel">ישראל</div>
+    </div>
+
+    <!-- Art -->
+    <div class="cat-card" onclick="showPage('art')">
+      <div class="cat-card-bg bg-art" id="home-img-art" style="position:relative;overflow:hidden;">
+        <div class="cat-overlay" style="z-index:1;"></div>
+      </div>
+      <div class="cat-content">
+        <div class="cat-label" id="cat-label-art">אומנות</div>
+        <div class="cat-title" id="cat-title-art">James Turrell — Skyspace</div>
+        <div class="cat-sub" id="cat-sub-art">אור, מרחב וחומר</div>
+      </div>
+      <div class="cat-arrow">←</div>
+      <div class="cat-badge" id="cat-badge-art">השראה</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEMPORARY PAGE -->
+<div id="page-contemporary" class="page">
+  <div id="contemporary-content"></div>
+</div>
+
+<!-- CLASSIC PAGE -->
+<div id="page-classic" class="page">
+  <div id="classic-content"></div>
+</div>
+
+<!-- ISRAEL PAGE -->
+<div id="page-israel" class="page">
+  <div id="israel-content"></div>
+</div>
+
+<!-- ART PAGE -->
+<div id="page-art" class="page">
+  <div id="art-content"></div>
+</div>
+
+<!-- MAP PAGE -->
+<div id="page-map" class="page">
+  <div class="map-container">
+    <div class="map-header">
+      <h2 id="map-title">מפת פרויקטים עולמית</h2>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot dot-contemporary"></div><span id="leg-contemporary">עכשווית</span></div>
+        <div class="legend-item"><div class="legend-dot dot-classic"></div><span id="leg-classic">קלאסית</span></div>
+        <div class="legend-item"><div class="legend-dot dot-israel"></div><span id="leg-israel">ישראלית</span></div>
+        <div class="legend-item"><div class="legend-dot dot-art"></div><span id="leg-art">אומנות</span></div>
+      </div>
+    </div>
+    <div id="map-svg-wrap">
+      <svg class="map-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" id="world-map">
+        <!-- Simplified world continents -->
+        <!-- North America -->
+        <path d="M80,60 L180,50 L220,80 L240,120 L230,170 L210,200 L190,220 L170,240 L150,260 L130,250 L110,230 L90,200 L70,160 L60,120 Z" fill="#D5CFC4" stroke="#C5BFB4" stroke-width="1"/>
+        <!-- South America -->
+        <path d="M170,260 L210,250 L240,280 L250,320 L240,370 L220,410 L200,430 L180,420 L160,390 L150,350 L155,310 Z" fill="#D5CFC4" stroke="#C5BFB4" stroke-width="1"/>
+        <!-- Europe -->
+        <path d="M430,50 L480,45 L510,60 L520,85 L510,110 L490,120 L470,115 L450,130 L440,120 L420,110 L415,80 Z" fill="#D5CFC4" stroke="#C5BFB4" stroke-width="1"/>
+        <!-- Africa -->
+        <path d="M440,140 L500,130 L540,150 L560,190 L565,240 L560,290 L540,330 L510,360 L490,370 L470,360 L450,330 L440,290 L430,240 L425,190 Z" fill="#D5CFC4" stroke="#C5BFB4" stroke-width="1"/>
+        <!-- Asia -->
+        <path d="M520,45 L650,35 L750,50 L820,80 L850,110 L840,150 L800,170 L760,180 L720,170 L680,180 L650,170 L620,180 L590,170 L570,150 L550,130 L530,110 L515,85 Z" fill="#D5CFC4" stroke="#C5BFB4" stroke-width="1"/>
+        <!-- Australia -->
+        <path d="M750,290 L830,280 L870,300 L880,340 L860,370 L820,385 L780,380 L750,360 L735,330 Z" fill="#D5CFC4" stroke="#C5BFB4" stroke-width="1"/>
+        <!-- Israel marker area highlight -->
+        <circle cx="555" cy="130" r="8" fill="rgba(29,107,78,0.2)" stroke="rgba(29,107,78,0.4)" stroke-width="1"/>
+      </svg>
+      <!-- Pins -->
+      <div id="map-pins"></div>
+      <!-- Tooltip -->
+      <div class="map-tooltip" id="map-tooltip">
+        <div class="tooltip-img" id="tooltip-img"></div>
+        <div class="tooltip-name" id="tooltip-name"></div>
+        <div class="tooltip-cat" id="tooltip-cat"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-img" id="modal-img"></div>
+    <div class="modal-body">
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+      <div class="modal-tag" id="modal-tag"></div>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-architect" id="modal-architect"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div class="modal-details" id="modal-details"></div>
+      <a class="modal-source-link" id="modal-source">← קרא עוד במקור</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const CATEGORIES = {
+  contemporary: {
+    he: { name:'אדריכלות עכשווית', label:'עכשווית' },
+    en: { name:'Contemporary Architecture', label:'Contemporary' },
+    accent: 'var(--accent-contemporary)',
+    tagClass: 'tag-contemporary',
+    dotClass: 'dot-contemporary',
+    color: '#D85A30'
+  },
+  classic: {
+    he: { name:'אדריכלות קלאסית / מפורסמת', label:'קלאסית' },
+    en: { name:'Classic / Famous Architecture', label:'Classic' },
+    accent: 'var(--accent-classic)',
+    tagClass: 'tag-classic',
+    dotClass: 'dot-classic',
+    color: '#8B6914'
+  },
+  israel: {
+    he: { name:'אדריכלות ישראלית', label:'ישראלית' },
+    en: { name:'Israeli Architecture', label:'Israeli' },
+    accent: 'var(--accent-israel)',
+    tagClass: 'tag-israel',
+    dotClass: 'dot-israel',
+    color: '#1D6B4E'
+  },
+  art: {
+    he: { name:'אומנות', label:'אומנות' },
+    en: { name:'Art & Inspiration', label:'Art' },
+    accent: 'var(--accent-art)',
+    tagClass: 'tag-art',
+    dotClass: 'dot-art',
+    color: '#5B3A8C'
+  }
+};
+
+// ── IMAGES ──
+// If project has imageUrl (pre-fetched by backend via Unsplash), use it directly.
+// Otherwise fall back to live Unsplash search with the API key.
+const UNSPLASH_KEY = 'Jd9OSyfX0VeFi4Ee8qj8AbgtM1lMUkLhuK2SsqNZh3E';
+const IMG_CACHE = {};
+
+async function loadProjectImg(p, elementId){
+  const container = document.getElementById(elementId);
+  if(!container) return;
+  container.style.background = p.color;
+
+  // Use cached URL from this session
+  if(IMG_CACHE[p.id]){ injectImg(container, IMG_CACHE[p.id], p.titleEn); return; }
+
+  // Use pre-fetched URL from backend (most reliable)
+  if(p.imageUrl){ IMG_CACHE[p.id] = p.imageUrl; injectImg(container, p.imageUrl, p.titleEn); return; }
+
+  // Fallback: live Unsplash search
+  try {
+    const res = await fetch(
+      `https://api.unsplash.com/search/photos?query=${encodeURIComponent(p.unsplashQuery||p.title)}&per_page=1&orientation=landscape&client_id=${UNSPLASH_KEY}`
+    );
+    const data = await res.json();
+    if(data.results && data.results.length > 0){
+      const url = data.results[0].urls.regular;
+      IMG_CACHE[p.id] = url;
+      injectImg(container, url, p.titleEn);
+    }
+  } catch(e){ console.warn('Image load failed', p.id, e); }
+}
+
+function injectImg(container, url, alt){
+  const existing = container.querySelector('img.proj-photo');
+  if(existing) existing.remove();
+  const img = document.createElement('img');
+  img.className = 'proj-photo';
+  img.src = url; img.alt = alt;
+  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;';
+  img.loading = 'lazy';
+  container.style.position = 'relative';
+  container.insertBefore(img, container.firstChild);
+}
+
+function projectImgPlaceholder(p, elId){
+  return `<div id="${elId}" data-pid="${p.id}" style="width:100%;height:100%;background:${p.color};position:absolute;inset:0;"></div>`;
+}
+
+function loadAllImgs(){
+  document.querySelectorAll('[data-pid]').forEach(el => {
+    const pid = el.dataset.pid;
+    let proj = null;
+    for(const arr of Object.values(ARCHIVE)){
+      const found = arr.find(p=>p.id===pid);
+      if(found){ proj=found; break; }
+    }
+    // Also check TODAY_PROJECTS
+    if(!proj) proj = Object.values(TODAY_PROJECTS).find(p=>p.id===pid);
+    if(proj) loadProjectImg(proj, el.id);
+  });
+}
+
+// Archive data (grows daily)
+const ARCHIVE = {
+  contemporary: [
+    { id:'c1', title:'Svart Hotel', titleEn:'Svart Hotel', architect:'Snøhetta', year:'2024', location:'Norway', locationHe:'נורווגיה', lat:67, lng:14, source:'ArchDaily', desc:'מלון קרקעי ימי בנורווגיה, מגיע לאיזון אנרגטי חיובי תוך ביטוי ארכיטקטוני נועז על המים הארקטיים.', descEn:'A net-positive energy hotel in the Arctic Circle that harvests solar and tidal energy while offering breathtaking views of the Norwegian fjords.', date:'2024-03-26', color:'#5DCAA5', unsplashQuery:'modern architecture norway fjord' },
+    { id:'c2', title:'Floating Pavilion', titleEn:'Floating Pavilion', architect:'BIG', year:'2024', location:'Denmark', locationHe:'דנמרק', lat:56, lng:10, source:'Dezeen', desc:'ביתן צף בקופנהגן המשלב חומרים מקיימים עם עיצוב קונספטואלי פורץ דרך.', descEn:'A floating Copenhagen pavilion merging sustainable materials with bold conceptual design.', date:'2024-03-25', color:'#378ADD', unsplashQuery:'contemporary pavilion architecture water' },
+    { id:'c3', title:'Desert X Pavilion', titleEn:'Desert X Pavilion', architect:'Various', year:'2023', location:'Saudi Arabia', locationHe:'ערב הסעודית', lat:24, lng:46, source:'Detail', desc:'פרויקט אמנות וארכיטקטורה בלב מדבר ערב הסעודית, דיאלוג בין מבנה לנוף.', descEn:'An architecture-art project in the Saudi desert exploring the dialogue between structure and landscape.', date:'2024-03-24', color:'#EF9F27', unsplashQuery:'desert architecture sand landscape' },
+  ],
+  classic: [
+    { id:'cl1', title:'Fallingwater', titleEn:'Fallingwater', architect:'Frank Lloyd Wright', year:'1935', location:'USA', locationHe:'ארה"ב', lat:39.9, lng:-79.4, source:'Wikipedia', desc:'אחת היצירות האדריכליות הגדולות של המאה ה-20. הבית בנוי מעל מפל מים בפנסילבניה, מייצג את הפילוסופיה האורגנית של רייט.', descEn:'One of the greatest architectural works of the 20th century. A home built over a waterfall in Pennsylvania embodying Wrights organic philosophy.', date:'2024-03-26', color:'#B4B2A9', unsplashQuery:'organic architecture house waterfall forest' },
+    { id:'cl2', title:'Sagrada Família', titleEn:'Sagrada Família', architect:'Antoni Gaudí', year:'1882', location:'Spain', locationHe:'ספרד', lat:41.4, lng:2.2, source:'Wikipedia', desc:'קתדרלה מדהימה בברצלונה שבנייתה נמשכת עד היום. Gaudí שילב בה טבע, דת וחדשנות מבנית.', descEn:'A breathtaking cathedral in Barcelona still under construction. Gaudí blended nature, religion, and structural innovation.', date:'2024-03-25', color:'#F0997B', unsplashQuery:'gothic cathedral architecture ornate spires' },
+    { id:'cl3', title:'Villa Savoye', titleEn:'Villa Savoye', architect:'Le Corbusier', year:'1931', location:'France', locationHe:'צרפת', lat:48.9, lng:2.0, source:'Wikipedia', desc:'אחד מעמודי התווך של המודרניזם. Le Corbusier יישם כאן את חמשת עקרונות הארכיטקטורה החדשה.', descEn:'A cornerstone of Modernism. Le Corbusier applied his five points of new architecture here.', date:'2024-03-24', color:'#B5D4F4', unsplashQuery:'modernist white villa architecture minimalist' },
+  ],
+  israel: [
+    { id:'il1', title:'בית הנשיא', titleEn:"President's Residence", architect:'ישעיהו מרבורגר', year:'1971', location:'Jerusalem', locationHe:'ירושלים', lat:31.8, lng:35.2, source:'מרשתת', desc:'בית הנשיא בירושלים מציג סינתזה של ארכיטקטורה ישראלית מודרנית עם חומרים מקומיים כגון אבן ירושלמית.', descEn:"The President's Residence in Jerusalem synthesizes modern Israeli architecture with local Jerusalem stone.", date:'2024-03-26', color:'#9FE1CB', unsplashQuery:'jerusalem stone architecture israel building' },
+    { id:'il2', title:'מגדל עזריאלי המשולש', titleEn:'Azrieli Triangle Tower', architect:'Moshe Tzur', year:'1999', location:'Tel Aviv', locationHe:'תל-אביב', lat:32.07, lng:34.79, source:'מרשתת', desc:'אחד ממגדלי עזריאלי בתל-אביב, מגדל משולש בן 49 קומות שהפך לסמל הסקייליין של תל-אביב.', descEn:'One of the Azrieli Towers in Tel Aviv — a 49-floor triangle tower that became a symbol of the Tel Aviv skyline.', date:'2024-03-25', color:'#1D9E75', unsplashQuery:'tel aviv skyline glass tower modern' },
+    { id:'il3', title:'מוזיאון הנגב', titleEn:'Negev Museum', architect:'Arthur Lykiardopoulos', year:'1906', location:'Beer Sheva', locationHe:'באר-שבע', lat:31.25, lng:34.79, source:'מרשתת', desc:'המוזיאון, הממוקם במבנה עות\'מאני ישן, מציג שילוב בין שימור מורשת להתחדשות עירונית.', descEn:"The museum, set in an old Ottoman structure, presents heritage conservation blended with urban renewal.", date:'2024-03-24', color:'#FAC775', unsplashQuery:'ottoman heritage building stone museum' },
+  ],
+  art: [
+    { id:'a1', title:'Olafur Eliasson — Weather Project', titleEn:'Olafur Eliasson — Weather Project', architect:'Olafur Eliasson', year:'2003', location:'London', locationHe:'לונדון', lat:51.5, lng:-0.12, source:'Tate Modern', desc:'התקנה ענקית של שמש מלאכותית בטייט מודרן. יצירה שמחקרת אור, ערפל ותפיסת מרחב — השראה ישירה לאדריכלות חושנית.', descEn:'A giant artificial sun installation in Tate Modern exploring light, fog, and spatial perception — direct inspiration for sensory architecture.', date:'2024-03-26', color:'#FAC775', unsplashQuery:'light art installation golden glow museum' },
+    { id:'a2', title:'Richard Serra — Torqued Ellipses', titleEn:'Richard Serra — Torqued Ellipses', architect:'Richard Serra', year:'1996', location:'New York', locationHe:'ניו-יורק', lat:40.73, lng:-74.0, source:'MoMA', desc:'פסל ופלדה ענקי המגדיר מחדש את יחסי הגוף והמרחב. Serra יוצר ארכיטקטורה ללא גג.', descEn:'Massive steel sculpture redefining body-space relations. Serra creates architecture without a roof.', date:'2024-03-25', color:'#B4B2A9', unsplashQuery:'steel sculpture abstract contemporary art' },
+    { id:'a3', title:'Yayoi Kusama — Infinity Rooms', titleEn:'Yayoi Kusama — Infinity Rooms', architect:'Yayoi Kusama', year:'2022', location:'Global', locationHe:'בינלאומי', lat:35.7, lng:139.7, source:'Various', desc:'חדרי אינסוף עם מראות ונוריות LED. קוסאמה יוצרת חוויה מרחבית שמערערת על גבולות הפיזי — השראה לאדריכלות חוויתית.', descEn:'Infinity rooms using mirrors and LED lights. Kusama creates spatial experiences that dissolve physical boundaries.', date:'2024-03-24', color:'#AFA9EC', unsplashQuery:'mirror reflection dots colorful light art' },
+  ]
+};
+
+// AI-generated today project (simulated)
+const TODAY_PROJECTS = {
+  contemporary: ARCHIVE.contemporary[0],
+  classic: ARCHIVE.classic[0],
+  israel: ARCHIVE.israel[0],
+  art: ARCHIVE.art[0]
+};
+
+let currentLang = 'he';
+let currentPage = 'home';
+
+// ── LANG ──
+const STRINGS = {
+  he: {
+    heroDate: 'מתעדכן כל יום ב-7:00 בבוקר',
+    heroH1: 'השראה אדריכלית<br>לכל <em>יום</em>',
+    heroSub: 'ארבע קטגוריות, ארבעה פרויקטים, עדכון יומי אוטומטי.',
+    updateTitle: 'עדכון יומי — ',
+    nextUpdate: 'העדכון הבא: 07:00 מחר',
+    aiPowered: '✦ מופעל על-ידי AI',
+    today: 'היום',
+    archive: 'ארכיון',
+    back: '← חזור',
+    readMore: '← קרא עוד במקור',
+    mapTitle: 'מפת פרויקטים עולמית',
+    location: 'מיקום', year: 'שנה', source: 'מקור',
+    loadingAI: 'AI בוחר פרויקט ייחודי...',
+  },
+  en: {
+    heroDate: 'Updated every day at 7:00 AM',
+    heroH1: 'Architectural<br>inspiration, every <em>day</em>',
+    heroSub: 'Four categories, four projects, automatic daily update.',
+    updateTitle: 'Daily Update — ',
+    nextUpdate: 'Next update: 07:00 tomorrow',
+    aiPowered: '✦ Powered by AI',
+    today: 'Today',
+    archive: 'Archive',
+    back: '← Back',
+    readMore: '← Read more at source',
+    mapTitle: 'Global Project Map',
+    location: 'Location', year: 'Year', source: 'Source',
+    loadingAI: 'AI is selecting a unique project...',
+  }
+};
+
+function t(key){ return STRINGS[currentLang][key] || key; }
+
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active', b.textContent.trim()===(lang==='he'?'עב':'EN')));
+  refreshTexts();
+  if(currentPage !== 'home' && currentPage !== 'map') renderCategoryPage(currentPage);
+}
+
+function refreshTexts(){
+  const s = STRINGS[currentLang];
+  el('hero-date-text').textContent = s.heroDate;
+  el('hero-h1').innerHTML = s.heroH1;
+  el('hero-sub').textContent = s.heroSub;
+  el('update-title').innerHTML = s.updateTitle + '<span id="today-label"></span>';
+  el('next-update-text').textContent = s.nextUpdate;
+  el('ai-powered-label').textContent = s.aiPowered;
+  el('today-label').textContent = new Date().toLocaleDateString(currentLang==='he'?'he-IL':'en-US',{weekday:'long',day:'numeric',month:'long'});
+  el('map-title').textContent = s.mapTitle;
+  el('leg-contemporary').textContent = CATEGORIES.contemporary[currentLang].label;
+  el('leg-classic').textContent = CATEGORIES.classic[currentLang].label;
+  el('leg-israel').textContent = CATEGORIES.israel[currentLang].label;
+  el('leg-art').textContent = CATEGORIES.art[currentLang].label;
+  // Category cards
+  ['contemporary','classic','israel','art'].forEach(cat=>{
+    const c = CATEGORIES[cat];
+    el('cat-label-'+cat).textContent = c[currentLang].name;
+    const p = TODAY_PROJECTS[cat];
+    el('cat-title-'+cat).textContent = currentLang==='he' ? p.title : p.titleEn;
+    el('cat-badge-'+cat).textContent = t('today');
+  });
+}
+
+function el(id){ return document.getElementById(id); }
+
+// ── NAVIGATION ──
+function showPage(page){
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  el('page-'+page).classList.add('active');
+  el('nav-'+page) && el('nav-'+page).classList.add('active');
+  if(['contemporary','classic','israel','art'].includes(page)) renderCategoryPage(page);
+  if(page==='map') renderMap();
+  window.scrollTo(0,0);
+}
+
+// ── CATEGORY PAGE ──
+function renderCategoryPage(cat){
+  const c = CATEGORIES[cat];
+  const projects = ARCHIVE[cat];
+  const today = TODAY_PROJECTS[cat];
+  const s = STRINGS[currentLang];
+  const name = c[currentLang].name;
+
+  let html = `
+  <div class="cat-page-header">
+    <button class="cat-page-back" onclick="showPage('home')">${s.back}</button>
+    <div>
+      <div class="cat-page-title">${name}</div>
+    </div>
+    <div class="cat-page-count">${projects.length} ${s.archive}</div>
+  </div>
+  <div class="today-section">
+    <div class="section-label">${s.today}</div>
+    <div class="today-feature" onclick="openModal('${today.id}','${cat}')">
+      <div class="feature-img">
+        <div class="feature-img-inner" style="background:${today.color};position:relative;overflow:hidden;">
+          ${projectImgPlaceholder(today, 'img-feat-'+today.id)}
+        </div>
+      </div>
+      <div class="feature-body">
+        <div>
+          <div class="feature-tag ${c.tagClass}">${c[currentLang].label}</div>
+          <div class="feature-title">${currentLang==='he'?today.title:today.titleEn}</div>
+          <div class="feature-desc">${currentLang==='he'?today.desc:today.descEn}</div>
+        </div>
+        <div class="feature-meta">
+          <div class="meta-item"><div class="meta-label">${s.location}</div><div class="meta-val">${currentLang==='he'?today.locationHe:today.location}</div></div>
+          <div class="meta-item"><div class="meta-label">${s.year}</div><div class="meta-val">${today.year}</div></div>
+          <div class="meta-item"><div class="meta-label">${s.source}</div><div class="meta-val">${today.source}</div></div>
+        </div>
+        <div class="feature-source"><div class="source-dot" style="background:${c.color};"></div>${today.architect}</div>
+      </div>
+    </div>
+    <div class="section-label">${s.archive}</div>
+    <div class="archive-grid">
+      ${projects.slice(1).map(p=>`
+        <div class="arch-card" onclick="openModal('${p.id}','${cat}')">
+          <div class="arch-card-img" style="background:${p.color};position:relative;overflow:hidden;">${projectImgPlaceholder(p,'img-arch-'+p.id)}</div>
+          <div class="arch-card-body">
+            <div class="arch-date">${p.date}</div>
+            <div class="arch-title">${currentLang==='he'?p.title:p.titleEn}</div>
+            <div class="arch-loc">${p.architect} · ${currentLang==='he'?p.locationHe:p.location}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+
+  el(cat+'-content').innerHTML = html;
+  // Load Unsplash images async after DOM update
+  setTimeout(loadAllImgs, 0);
+}
+
+function projectSVG(cat, color, small=false){
+  const s = small ? 60 : 100;
+  const shapes = {
+    contemporary:`<svg width="${s}" height="${s}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="30" width="35" height="60" rx="2" fill="rgba(255,255,255,0.2)"/><rect x="55" y="50" width="35" height="40" rx="2" fill="rgba(255,255,255,0.15)"/><rect x="20" y="20" width="20" height="70" rx="1" fill="rgba(255,255,255,0.1)"/></svg>`,
+    classic:`<svg width="${s}" height="${s}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,10 10,80 90,80" fill="rgba(255,255,255,0.2)"/><rect x="20" y="75" width="60" height="15" rx="0" fill="rgba(255,255,255,0.15)"/><line x1="30" y1="65" x2="30" y2="90" stroke="rgba(255,255,255,0.3)" stroke-width="4"/><line x1="50" y1="65" x2="50" y2="90" stroke="rgba(255,255,255,0.3)" stroke-width="4"/><line x1="70" y1="65" x2="70" y2="90" stroke="rgba(255,255,255,0.3)" stroke-width="4"/></svg>`,
+    israel:`<svg width="${s}" height="${s}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="35" width="30" height="55" rx="2" fill="rgba(255,255,255,0.2)"/><rect x="55" y="50" width="30" height="40" rx="2" fill="rgba(255,255,255,0.15)"/><rect x="25" y="20" width="50" height="25" rx="1" fill="rgba(255,255,255,0.12)"/></svg>`,
+    art:`<svg width="${s}" height="${s}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="45" r="30" fill="rgba(255,255,255,0.15)"/><circle cx="50" cy="45" r="18" fill="rgba(255,255,255,0.2)"/><circle cx="30" cy="30" r="12" fill="rgba(255,255,255,0.12)"/><polygon points="50,15 65,45 35,45" fill="rgba(255,255,255,0.2)"/></svg>`
+  };
+  return shapes[cat] || shapes.contemporary;
+}
+
+// ── MODAL ──
+function openModal(id, cat){
+  const project = ARCHIVE[cat].find(p=>p.id===id);
+  if(!project) return;
+  const c = CATEGORIES[cat];
+  const s = STRINGS[currentLang];
+
+  const modalImgWrap = `<div id="img-modal-${project.id}" data-pid="${project.id}" style="width:100%;height:100%;background:${project.color};position:relative;overflow:hidden;"></div>`;
+  el('modal-img').innerHTML = modalImgWrap;
+  el('modal-tag').textContent = c[currentLang].label;
+  el('modal-tag').className = `modal-tag ${c.tagClass}`;
+  el('modal-title').textContent = currentLang==='he' ? project.title : project.titleEn;
+  el('modal-architect').textContent = project.architect + ' · ' + (currentLang==='he' ? project.locationHe : project.location) + ', ' + project.year;
+  el('modal-desc').textContent = currentLang==='he' ? project.desc : project.descEn;
+  el('modal-details').innerHTML = `
+    <div class="meta-item"><div class="meta-label">${s.location}</div><div class="meta-val">${currentLang==='he'?project.locationHe:project.location}</div></div>
+    <div class="meta-item"><div class="meta-label">${s.year}</div><div class="meta-val">${project.year}</div></div>
+    <div class="meta-item"><div class="meta-label">${s.source}</div><div class="meta-val">${project.source}</div></div>
+  `;
+  el('modal-source').textContent = s.readMore;
+  el('modal').classList.add('open');
+  setTimeout(loadAllImgs, 0);
+}
+function closeModal(e){ if(e.target===el('modal')) el('modal').classList.remove('open'); }
+
+// ── MAP ──
+function renderMap(){
+  const wrap = el('map-svg-wrap');
+  const pins = el('map-pins');
+  if(!pins) return;
+  const rect = wrap.getBoundingClientRect();
+  const w = rect.width || 1000;
+  const h = rect.height || 500;
+
+  // Convert lat/lng to pixel position (simple Mercator approximation)
+  function latlngToXY(lat, lng){
+    const x = ((lng + 180) / 360) * w;
+    const y = ((90 - lat) / 180) * h;
+    return { x, y };
+  }
+
+  // Collect all archive projects with coords
+  const allProjects = [];
+  Object.entries(ARCHIVE).forEach(([cat, projs]) => {
+    projs.forEach(p => {
+      if(p.lat && p.lng) allProjects.push({...p, cat});
+    });
+  });
+
+  pins.innerHTML = allProjects.map(p => {
+    const {x, y} = latlngToXY(p.lat, p.lng);
+    const c = CATEGORIES[p.cat];
+    return `<div class="map-pin" style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);"
+      onmouseenter="showTooltip(event,'${p.id}','${p.cat}')"
+      onmouseleave="hideTooltip()"
+      onclick="openModal('${p.id}','${p.cat}')">
+      <svg width="22" height="28" viewBox="0 0 22 28">
+        <ellipse cx="11" cy="26" rx="5" ry="2" fill="rgba(0,0,0,0.15)"/>
+        <path d="M11 2 C6 2 2 6 2 11 C2 18 11 26 11 26 C11 26 20 18 20 11 C20 6 16 2 11 2Z" fill="${c.color}" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="11" cy="11" r="4" fill="rgba(255,255,255,0.5)"/>
+      </svg>
+    </div>`;
+  }).join('');
+}
+
+function showTooltip(e, id, cat){
+  const project = ARCHIVE[cat].find(p=>p.id===id);
+  if(!project) return;
+  const c = CATEGORIES[cat];
+  const tt = el('map-tooltip');
+  el('tooltip-img').innerHTML = `<div id="img-tip-${project.id}" data-pid="${project.id}" style="width:100%;height:100%;background:${project.color};border-radius:6px;position:relative;overflow:hidden;"></div>`;
+  el('tooltip-name').textContent = currentLang==='he' ? project.title : project.titleEn;
+  el('tooltip-cat').textContent = c[currentLang].label + ' · ' + (currentLang==='he'?project.locationHe:project.location);
+  const wrap = el('map-svg-wrap').getBoundingClientRect();
+  const x = e.clientX - wrap.left + 12;
+  const y = e.clientY - wrap.top - 40;
+  tt.style.left = Math.min(x, wrap.width-200)+'px';
+  tt.style.top = Math.max(0,y)+'px';
+  tt.classList.add('visible');
+  setTimeout(loadAllImgs, 0);
+}
+function hideTooltip(){ el('map-tooltip').classList.remove('visible'); }
+
+// ── AI UPDATE SIMULATION ──
+function checkDailyUpdate(){
+  const now = new Date();
+  const lastUpdate = localStorage.getItem('architoday-last-update');
+  const todayStr = now.toDateString();
+  if(lastUpdate !== todayStr && now.getHours() >= 7){
+    localStorage.setItem('architoday-last-update', todayStr);
+    console.log('Daily update triggered - AI would fetch new projects here');
+  }
+  const next7am = new Date(now);
+  next7am.setDate(next7am.getDate() + (now.getHours() >= 7 ? 1 : 0));
+  next7am.setHours(7,0,0,0);
+  const diff = next7am - now;
+  const hrs = Math.floor(diff/3600000);
+  const mins = Math.floor((diff%3600000)/60000);
+  const nextEl = el('next-update-text');
+  if(nextEl) nextEl.textContent = currentLang==='he'
+    ? `עדכון הבא בעוד ${hrs}ש׳ ${mins}ד׳`
+    : `Next update in ${hrs}h ${mins}m`;
+}
+
+// ── INIT ──
+window.onload = function(){
+  refreshTexts();
+  checkDailyUpdate();
+  setInterval(checkDailyUpdate, 60000);
+  window.addEventListener('resize', ()=>{ if(currentPage==='map') renderMap(); });
+
+  // Load Unsplash images into home category cards
+  ['contemporary','classic','israel','art'].forEach(cat => {
+    const p = TODAY_PROJECTS[cat];
+    const wrap = el('home-img-'+cat);
+    if(!wrap) return;
+    // Add placeholder div with data-pid so loadAllImgs picks it up
+    const div = document.createElement('div');
+    div.id = 'img-home-' + p.id;
+    div.dataset.pid = p.id;
+    div.style.cssText = `position:absolute;inset:0;width:100%;height:100%;background:${p.color};`;
+    wrap.insertBefore(div, wrap.firstChild);
+  });
+
+  // Fetch all home images
+  setTimeout(loadAllImgs, 0);
+};
+</script>
+</body>
+</html>
